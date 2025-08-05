@@ -1,0 +1,23 @@
+const { Client, GatewayIntentBits } = require('discord.js');
+const client = new Client({
+    intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildPresences]
+});
+
+const TARGET_USER_ID = process.env.TARGET_USER_ID; // Your numeric Discord user ID
+const LOG_CHANNEL_ID = process.env.LOG_CHANNEL_ID; // Numeric channel ID
+const BOT_TOKEN = process.env.BOT_TOKEN; // Your bot token
+
+client.on('ready', () => {
+    console.log(`Logged in as ${client.user.tag}`);
+});
+
+client.on('presenceUpdate', (oldPresence, newPresence) => {
+    if (newPresence.userId !== TARGET_USER_ID) return; // Only track your status
+    const newStatus = newPresence.activities[0]?.state || 'No custom status';
+    const logChannel = client.channels.cache.get(LOG_CHANNEL_ID);
+    if (logChannel) {
+        logChannel.send(newStatus); // Send the new status
+    }
+});
+
+client.login(BOT_TOKEN);
